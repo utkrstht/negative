@@ -50,6 +50,7 @@ for version in all_versions:
 
         # Load manifest
         data = json.loads(response.text)
+        target_version = version['id']
 
         # Try getting the Java version, if it fails, default to Java 8 (because it usually only happens with older versions)
         try:
@@ -60,17 +61,17 @@ for version in all_versions:
         java_path = get_java_exe(version=java_version, javaw=True)
 
         if use_optifine:
-            optifine_path = download_optifine(version["id"])
+            optifine_path = download_optifine(target_version)
             # Make optifine happy like the loyal pet dog it is to microsoft 
             patch_optifine()
             # Run optifine installer
             install_optifine(optifine_jar=optifine_path, java_exe=java_path)
 
         # Get the client JAR
-        jar_path = download_version_jar(version["id"], data)
+        jar_path = download_version_jar(target_version, data)
 
         # Get the version manifest
-        download_version_manifest(version["id"], response)
+        download_version_manifest(target_version, response)
 
         # Download asset index and get 
         asset_index_id, asset_index_dir = download_asset_index(data)
