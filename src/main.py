@@ -1,5 +1,5 @@
 # type: ignore
-from versions import fetch_versions, download_version_jar, download_version_manifest
+from versions import get_version, download_version_jar, download_version_manifest
 from assets import download_asset_index, download_assets
 from libraries import download_libraries
 from java import download_java, get_java_exe, launch_minecraft
@@ -34,80 +34,80 @@ if use_optifine not in ['y', 'n', 'yes', 'no']:
 else:
     use_optifine = use_optifine in ('y', 'yes')
 
-all_versions = fetch_versions(options="all")
+# Get version
+version = get_version(target_version=target)
+if not version:
+    logger.error("User did not enter a valid version, exiting")
+    raise SystemExit
 
-# TODO: this logic should be in fetch_versions i think
-for version in all_versions:
-    if version["id"] == target:
-        manifest_dir = MC_DIR / "versions" / version / f"{version}.json"
+manifest_dir = MC_DIR / "versions" / version / f"{version}.json"
 
-        if manifest_dir.is_file():
-            # Manifest already exists
-            with open(manifest_dir, "r") as f:
-                data = json.loads(f)
-        else:
-            # Manifest has not been written yet
-            try:
-                # Open version manifest
-                response = requests.get(version["url"])
-                response.raise_for_status()
+if manifest_dir.is_file():
+    # Manifest already exists
+    with open(manifest_dir, "r") as f:
+        data = json.loads(f)
+else:
+    # Manifest has not been written yet
+    try:
+        # Open version manifest
+        response = requests.get(version["url"])
+        response.raise_for_status()
 
-                # Load manifest
-                data = json.loads(response.text)
-            except HTTPError as e:
-                logger.error(f"Something happened when fetching/loading version-specific manifest: {e}")
+        # Load manifest
+        data = json.loads(response.text)
+    except HTTPError as e:
+        logger.error(f"Something happened when fetching/loading version-specific manifest: {e}")
 
-        target_version = version['id']
+target_version = version['id']
 
-        # Try getting the Java version, if it fails, default to Java 8 (because it usually only happens with older versions)
-        try:
-            java_version = str(data['javaVersion']['majorVersion'])
-        except KeyError:
-            logger.warning("Manifest does not provide javaVersion, defaulting to Java 8")
-            java_version = "8"
-        java_path = get_java_exe(version=java_version, javaw=True)
+# Try getting the Java version, if it fails, default to Java 8 (because it usually only happens with older versions)
+try:
+    java_version = str(data['javaVersion']['majorVersion'])
+except KeyError:
+    logger.warning("Manifest does not provide javaVersion, defaulting to Java 8")
+    java_version = "8"
+java_path = get_java_exe(version=java_version, javaw=True)
 
-        if use_optifine:
-            optifine_path = download_optifine(target_version)
-            # Make optifine happy like the loyal pet dog it is to microsoft 
-            patch_optifine()
-            # Run optifine installer
-            install_optifine(optifine_jar=optifine_path, java_exe=java_path)
+if use_optifine:
+    optifine_path = download_optifine(target_version)
+    # Make optifine happy like the loyal pet dog it is to microsoft 
+    patch_optifine()
+    # Run optifine installer
+    install_optifine(optifine_jar=optifine_path, java_exe=java_path)
 
-        # Get the client JAR
-        jar_path = download_version_jar(target_version, data)
+# Get the client JAR
+jar_path = download_version_jar(target_version, data)
 
-        # Get the version manifest
-        download_version_manifest(target_version, response)
+# Get the version manifest
+download_version_manifest(target_version, response)
 
-        # Download asset index and get 
-        asset_index_id, asset_index_dir = download_asset_index(data)
+# Download asset index and get 
+asset_index_id, asset_index_dir = download_asset_index(data)
 
-        # Get the classpath and add the client JAR to it
-        classpath = download_libraries(data)
-        classpath.append(str(jar_path))
+# Get the classpath and add the client JAR to it
+classpath = download_libraries(data)
+classpath.append(str(jar_path))
 
-        # Download assets from asset index
-        with open(asset_index_dir, "r") as f:
-            download_assets(f.read())
+# Download assets from asset index
+with open(asset_index_dir, "r") as f:
+    download_assets(f.read())
 
-        # Download Java
-        download_java(java_version)
+# Download Java
+download_java(java_version)
 
-        # Get Java executable
-        main_class = data['mainClass']
+# Get Java executable
+main_class = data['mainClass']
 
-        # Get the arguments for JVM and minecraft
-        game_arguments = parse_game_arguments(username=username, game_version=target, asset_index=asset_index_id)
-        jvm_arguments = parse_jvm_arguments(data=data, classpath=classpath)
+# Get the arguments for JVM and minecraft
+game_arguments = parse_game_arguments(username=username, game_version=target, asset_index=asset_index_id)
+jvm_arguments = parse_jvm_arguments(data=data, classpath=classpath)
 
-        command = [
-            str(java_path),
-            *jvm_arguments,
-            main_class,
-            *game_arguments
-        ]
+command = [
+    str(java_path),
+    *jvm_arguments,
+    main_class,
+    *game_arguments
+]
 
-        # Launch
-        exit_code = launch_minecraft(command=command)
-        break
+# Launch
+exit_code = launch_minecraft(command=command)

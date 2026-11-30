@@ -29,7 +29,15 @@ def fetch_versions(options: str = "latest_release") -> str | dict:
     elif options == "all":
         return data["versions"]
 
+def get_version(target_version: str) -> dict | None:
+    versions = fetch_versions(options="all")
 
+    for version in versions:
+        if version['id'] == target_version:
+            return version
+
+    # Version not found
+    return None
 
 def download_version_jar(version: str, data: dict) -> Path | None:
     logger.info("Downloading client JAR")
