@@ -16,8 +16,8 @@ def fetch_versions(options: str = "latest_release") -> str | dict:
         response = requests.get(MANIFEST_URL)
         response.raise_for_status() 
     except HTTPError as e:
-        logger.error(f"Something happened while fetching version manifest: {e.response.text}") 
-        return None
+        logger.exception("Something happened while fetching version manifest") 
+        raise
 
     data = json.loads(response.text)
 
@@ -49,8 +49,8 @@ def download_version_jar(version: str, data: dict) -> Path | None:
     try:
         download_file(jar_url, jar_dir, jar_hash)
     except requests.RequestException as e:
-        logger.error(f"Something happened while downloading client jar: {e}")
-        return None
+        logger.exception("Something happened while downloading client jar")
+        raise
 
     logger.info("Downloaded client JAR")
     return jar_dir
