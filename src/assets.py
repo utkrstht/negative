@@ -8,7 +8,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-def download_asset_index(data: dict) -> tuple | None:
+def download_asset_index(data: dict) -> tuple:
     logger.info("Downloading Asset Index")
     asset_index_id = data["assetIndex"]["id"]
     asset_index_dir = MC_DIR / "assets" / "indexes" / f"{asset_index_id}.json"
@@ -25,8 +25,8 @@ def download_asset_index(data: dict) -> tuple | None:
     try:
         download_file(asset_index_url, asset_index_dir, asset_index_hash)
     except requests.RequestException as e:
-        logger.error(f"Something happened while downloading asset index: {e}")
-        return None
+        logger.exception("Something happened while downloading asset index")
+        raise
 
     logger.info("Downloaded asset index")
     return (asset_index_id, asset_index_dir)
@@ -46,8 +46,8 @@ def download_asset(asset_dict: dict, session: requests.Session) -> None:
     try: 
         download_file(asset_dict['url'], asset_dict['local'], asset_dict['hash'], session)
     except requests.RequestException as e:
-        logger.error(f"Something happened while downloading asset {asset_dict['url']}: {e}")
-        return None
+        logger.exception(f"Something happened while downloading asset {asset_dict['url']}")
+        raise
 
 def process_asset(session: requests.Session, asset_hash: str) -> None:
     asset_dict = resolve_asset(asset_hash)
