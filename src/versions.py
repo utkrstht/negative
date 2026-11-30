@@ -62,6 +62,7 @@ def download_version_manifest(version: str, response: requests.Response) -> None
     if not jar_manifest_dir.is_file():
         # No checks on this one because this IS the source of truth
         with open(jar_manifest_dir, 'w') as f:
-            f.write(response.text)
+            manifest = json.loads(response.text)
+            json.dump(manifest, f, indent=4)
 
     logger.info("Downloaded version manifest")
