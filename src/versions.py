@@ -1,5 +1,4 @@
 # type: ignore
-from requests.exceptions import HTTPError
 from config import MC_DIR, MANIFEST_URL
 from utils import download_file
 from pathlib import Path
@@ -15,7 +14,7 @@ def fetch_versions(options: str = "latest_release") -> str | dict:
         # Open version manifests
         response = requests.get(MANIFEST_URL)
         response.raise_for_status() 
-    except HTTPError as e:
+    except requests.RequestException as e:
         logger.exception("Something happened while fetching version manifest") 
         raise
 
