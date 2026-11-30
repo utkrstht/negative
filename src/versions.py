@@ -29,6 +29,8 @@ def fetch_versions(options: str = "latest_release") -> str | dict:
     elif options == "all":
         return data["versions"]
 
+
+
 def download_version_jar(version: str, data: dict) -> Path | None:
     logger.info("Downloading client JAR")
     jar_url = data["downloads"]["client"]["url"]
@@ -49,8 +51,9 @@ def download_version_manifest(version: str, response: requests.Response) -> None
     logger.info("Downloading version manifest")
     jar_manifest_dir = MC_DIR / "versions" / version / f"{version}.json"
 
-    # No checks on this one because this IS the source of truth
-    with open(jar_manifest_dir, 'w') as f:
-        f.write(response.text)
+    if not jar_manifest_dir.is_file():
+        # No checks on this one because this IS the source of truth
+        with open(jar_manifest_dir, 'w') as f:
+            f.write(response.text)
 
     logger.info("Downloaded version manifest")
