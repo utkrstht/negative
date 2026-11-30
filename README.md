@@ -30,6 +30,8 @@ You can find logs for the launcher in `.negative/logs`, the launcher log is `lau
 
 The Java runtimes are in `.negative/java/<java_ver>`. If the manifest does not provide a Java version, we default to using Java 8 because that only happens in pretty old versions. If we are unable to get just the JRE, we download the entire JDK. Adoptium (our default Java vendor) does not have native builds for MacOS, so we switch vendors if the user is on MacOS
 
+Optifine support is currently WIP.
+
 ## User Interfaces
 GUI interface is WIP! coming soon!
 

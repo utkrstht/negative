@@ -5,7 +5,7 @@ from libraries import download_libraries
 from java import download_java, get_java_exe, launch_minecraft
 from arguments import parse_game_arguments, parse_jvm_arguments
 from optifine import download_optifine, install_optifine, patch_optifine
-from config import LAUNCHER_LOG
+from config import LAUNCHER_LOG, MC_DIR
 from requests.exceptions import HTTPError
 import json
 import requests
@@ -34,22 +34,29 @@ if use_optifine not in ['y', 'n', 'yes', 'no']:
 else:
     use_optifine = use_optifine in ('y', 'yes')
 
-
-
 all_versions = fetch_versions(options="all")
 
 # TODO: this logic should be in fetch_versions i think
 for version in all_versions:
     if version["id"] == target:
-        try:
-            # Open version manifest
-            response = requests.get(version["url"])
-            response.raise_for_status()
-        except HTTPError as e:
-            logger.error(f"Something happened when fetching version-specific manifest: {e}")
+        manifest_dir = MC_DIR / "versions" / version / f"{version}.json"
 
-        # Load manifest
-        data = json.loads(response.text)
+        if manifest_dir.is_file():
+            # Manifest already exists
+            with open(manifest_dir, "r") as f:
+                data = json.loads(f)
+        else:
+            # Manifest has not been written yet
+            try:
+                # Open version manifest
+                response = requests.get(version["url"])
+                response.raise_for_status()
+
+                # Load manifest
+                data = json.loads(response.text)
+            except HTTPError as e:
+                logger.error(f"Something happened when fetching/loading version-specific manifest: {e}")
+
         target_version = version['id']
 
         # Try getting the Java version, if it fails, default to Java 8 (because it usually only happens with older versions)
