@@ -1,5 +1,5 @@
 # type: ignore
-from config import MC_DIR, MANIFEST_URL
+from config import MC_DIR, MANIFEST_URL, VERSION_MANIFEST
 from utils import download_file
 from pathlib import Path
 import requests
@@ -8,17 +8,27 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-# TODO: cache the manifest
 def fetch_versions(options: str = "latest_release") -> str | dict:
-    try:
-        # Open version manifests
-        response = requests.get(MANIFEST_URL)
-        response.raise_for_status() 
-    except requests.RequestException as e:
-        logger.exception("Something happened while fetching version manifest") 
-        raise
+    if VERSION_MANIFEST.is_file():
+        # Manifest already exists
+        with open(VERSION_MANIFEST, "r") as f:
+            data = json.loads(f)
+    else:
+        # Manifest does not exist
+        try:
+            # Open version manifests
+            response = requests.get(MANIFEST_URL)
+            response.raise_for_status() 
 
-    data = json.loads(response.text)
+            data = json.loads(response.text)
+
+            # Save version manifest to cache
+            with open(VERSION_MANIFEST, "r") as f:
+                json.dump(data, f, indent=2)
+
+        except requests.RequestException as e:
+            logger.exception("Something happened while fetching version manifest") 
+            raise
 
     # I am very sure that this is not the way to go but I don't know what to do
     if options == "latest_release":

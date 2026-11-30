@@ -8,6 +8,7 @@ ASSETS_DIR = MC_DIR / "assets"
 NEGATIVE_DIR = get_negative_dir()
 
 MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
+VERSION_MANIFEST = NEGATIVE_DIR / "cache" / "manifests" / "version_manifest_v2.json"
 
 BMCLAPI_OPTIFINE_VERSION_LIST_URL = "https://bmclapi2.bangbang93.com/optifine/:mcversion"
 BMCLAPI_OPTIFINE_VERSION_LIST_DIR = NEGATIVE_DIR / "cache" / "optifine"
