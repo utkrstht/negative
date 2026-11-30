@@ -90,7 +90,8 @@ def process_native_library(library: dict, session: requests.Session) -> None:
             try:
                 download_file(native_jar_url, native_jar_dir, native_jar_hash, session)
             except requests.RequestException as e:
-                logger.error(f"Something happened while downloading native library {native_jar_url}: {e}")
+                logger.exception(f"Something happened while downloading native library {native_jar_url}")
+                raise
 
             if exclusions:
                 extract_jar(native_jar_dir, NATIVES_DIR, exclude_prefixes=exclusions)
@@ -114,8 +115,8 @@ def process_library(session: requests.Session, library: dict) -> str | None:
         try:
             download_file(library_url, library_dir, library_hash, session)
         except requests.RequestException as e:
-            logger.error(f"Something happened while downloading library {library_name}: {e}")
-            return None
+            logger.exception(f"Something happened while downloading library {library_name}")
+            raise
 
     process_native_library(library, session)
 
