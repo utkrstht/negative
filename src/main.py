@@ -6,7 +6,6 @@ from java import download_java, get_java_exe, launch_minecraft
 from arguments import parse_game_arguments, parse_jvm_arguments
 from optifine import download_optifine, install_optifine, patch_optifine
 from config import LAUNCHER_LOG, MC_DIR
-from requests.exceptions import HTTPError
 import json
 import requests
 import logging
@@ -55,7 +54,7 @@ else:
 
         # Load manifest
         data = json.loads(response.text)
-    except HTTPError as e:
+    except requests.RequestException as e:
         logger.exception("Something happened when fetching/loading version-specific manifest")
         raise
 
