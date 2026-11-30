@@ -33,7 +33,7 @@ def download_optifine(minecraft_version: str) -> Path:
     try:
         bmclapi_optifine_version_list_response = requests.get(bmclapi_optifine_version_list_url)
         bmclapi_optifine_version_list_response.raise_for_status()
-    except requests.HTTPError:
+    except requests.RequestException:
         # TODO: Log all exceptions with logger.exception()
         logger.exception("Something happened while trying to get version list")
         # Re-raise the exception after logging it
