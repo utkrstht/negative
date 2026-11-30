@@ -56,7 +56,8 @@ else:
         # Load manifest
         data = json.loads(response.text)
     except HTTPError as e:
-        logger.error(f"Something happened when fetching/loading version-specific manifest: {e}")
+        logger.exception("Something happened when fetching/loading version-specific manifest")
+        raise
 
 target_version = version['id']
 
