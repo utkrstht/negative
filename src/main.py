@@ -29,7 +29,7 @@ username = input("Please enter your username: ") or "TestPlayer"
 use_optifine = input("Would you like to download/use Optifine (You need to have a Minecraft version already installed), (y/n): ").strip().lower()
 
 if use_optifine not in ['y', 'n', 'yes', 'no']:
-    logger.info("User did not give a valid reply for Optifine Usage, defaulting to no")
+    logger.warning("User did not give a valid reply for Optifine Usage, defaulting to no")
     use_optifine = False
 else:
     use_optifine = use_optifine in ('y', 'yes')
@@ -66,6 +66,7 @@ try:
 except KeyError:
     logger.warning("Manifest does not provide javaVersion, defaulting to Java 8")
     java_version = "8"
+
 java_path = get_java_exe(version=java_version, javaw=True)
 
 if use_optifine:
