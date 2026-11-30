@@ -60,7 +60,8 @@ def download_java(version: str) -> None:
             else:
                 java_folder = jdk.install(version=version, jre=False, path=str(runtimes))
         except jdk.JdkError as e:
-            logger.warning(f"Switching to JDK installation did not work: {e}")
+            logger.exception(f"Switching to JDK installation did not work")
+            raise
 
     # Rename the folder to a known format for easy future access
     if java_folder:
