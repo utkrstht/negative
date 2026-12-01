@@ -34,7 +34,6 @@ def download_optifine(minecraft_version: str) -> Path:
         bmclapi_optifine_version_list_response = requests.get(bmclapi_optifine_version_list_url)
         bmclapi_optifine_version_list_response.raise_for_status()
     except requests.RequestException:
-        # TODO: Log all exceptions with logger.exception()
         logger.exception("Something happened while trying to get version list")
         # Re-raise the exception after logging it
         raise
@@ -106,3 +105,41 @@ def patch_optifine() -> None:
 
     with open(launcher_profile2, "w", encoding="utf-8") as f:
         json.dump(profiles, f, indent=2)
+
+def merge_manifests(vanilla_manifest_path: Path, optifine_manifest_path: Path) -> dict:
+    with open(vanilla_manifest_path, "r") as f:
+        vanilla_manifest = json.load(f)
+
+    with open(optifine_manifest_path, "r") as f:
+        optifine_manifest = json.load(f)
+
+    # Optifine overrides mainClass, id/type
+    optifine_main_class = optifine_manifest['mainClass']
+    optifine_id = optifine_manifest['id']
+    optifine_type = optifine_manifest['type']
+
+    vanilla_manifest['mainClass'] = optifine_main_class
+    vanilla_manifest['id'] = optifine_id
+    vanilla_manifest['type'] = optifine_type
+
+    # Optifine merges libraries and arguments
+    optifine_libraries = optifine_manifest['libraries']
+    optifine_arguments = optifine_manifest.get('arguments')
+    optifine_legacy_arguments = optifine_manifest.get('minecraftArguments')
+
+    # Merge arguments
+    if optifine_legacy_arguments:
+        vanilla_manifest['minecraftArguments'] = f"{vanilla_manifest['minecraftArguments']} {optifine_legacy_arguments}"
+    else:
+        game_arguments = optifine_arguments['game']
+        jvm_arguments = optifine_arguments.get('jvm')
+
+        vanilla_manifest['arguments']['game'].extend(game_arguments)
+
+        if jvm_arguments:
+            vanilla_manifest['arguments']['jvm'].extend(jvm_arguments)
+
+    # Merge libraries
+    vanilla_manifest['libraries'].extend(optifine_libraries)
+
+    return vanilla_manifest

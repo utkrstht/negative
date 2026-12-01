@@ -12,7 +12,7 @@ def fetch_versions(options: str = "latest_release") -> str | dict:
     if VERSION_MANIFEST.is_file():
         # Manifest already exists
         with open(VERSION_MANIFEST, "r") as f:
-            data = json.loads(f)
+            data = json.load(f)
     else:
         # Manifest does not exist
         try:
