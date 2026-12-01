@@ -100,13 +100,30 @@ def process_native_library(library: dict, session: requests.Session) -> None:
 
 def process_library(session: requests.Session, library: dict) -> str | None:
     library_dir = None
+    library_name = library['name']
+
+
+    if "optifine" in library_name:
+        # Optifine libraries only have their names and are already installed on the system
+        maven_coords = parse_library_name(library_name)
+        maven_coords['group_id'] = maven_coords['group_id'].replace('.', '/')
+
+        filename = f"{maven_coords['artifact_id']}-{maven_coords['version']}"
+
+        if maven_coords['classifer']:
+            filename += f"-{maven_coords['classifer']}"
+
+        filename += ".jar"
+
+        # Return optifine library path because it needs to be on the classpath
+        return f"{maven_coords['group_id']}/{maven_coords['artifact_id']}/{maven_coords['version']}/{filename}"
+
 
     if library['downloads'].get('artifact'):
         # Library artifacts can be non-existent in some manifest (<1.12)
         library_dir = MC_DIR / "libraries" / library["downloads"]["artifact"]["path"]
         library_url = library["downloads"]["artifact"]["url"]
         library_hash = library["downloads"]["artifact"]["sha1"]
-        library_name = library['name']
 
         if not should_i_download_this_library_on_my_pc(library):
             # Not for our computer
