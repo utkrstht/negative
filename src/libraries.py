@@ -102,7 +102,6 @@ def process_library(session: requests.Session, library: dict) -> str | None:
     library_dir = None
     library_name = library['name']
 
-
     if "optifine" in library_name:
         # Optifine libraries only have their names and are already installed on the system
         maven_coords = parse_library_name(library_name)

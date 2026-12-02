@@ -4,7 +4,7 @@ from assets import download_asset_index, download_assets
 from libraries import download_libraries
 from java import download_java, get_java_exe, launch_minecraft
 from arguments import parse_game_arguments, parse_jvm_arguments
-from optifine import download_optifine, install_optifine, patch_optifine
+from optifine import download_optifine, install_optifine, patch_optifine, merge_manifests
 from config import LAUNCHER_LOG, MC_DIR
 import json
 import requests
@@ -25,7 +25,7 @@ target = input("Please select your minecraft version (default: 26.3): ") or "26.
 username = input("Please enter your username: ") or "TestPlayer"
 
 # Optifine Check
-use_optifine = input("Would you like to download/use Optifine (You need to have a Minecraft version already installed), (y/n): ").strip().lower()
+use_optifine = input("Would you like to use/download Optifine (You need to have a Minecraft version already installed), (y/n): ").strip().lower()
 
 if use_optifine not in ['y', 'n', 'yes', 'no']:
     logger.warning("User did not give a valid reply for Optifine Usage, defaulting to no")
@@ -42,9 +42,26 @@ if not version:
 manifest_dir = MC_DIR / "versions" / version / f"{version}.json"
 
 if manifest_dir.is_file():
-    # Manifest already exists
-    with open(manifest_dir, "r") as f:
-        data = json.loads(f)
+    if use_optifine:
+        # TODO: cache the optifine directories in a negative manifest so we don't need to loop everytime optifine is used
+        for item in (MC_DIR / "versions").iterdir():
+            # Ignore files
+            if not item.is_dir():
+                continue
+
+            # Get optifine folder
+            if version in item.name and "optifine" in item.name.lower():
+                optifine_manifest_path = item.resolve() / f"{item.name}.json"
+
+        if optifine_manifest_path:
+            data = merge_manifests(manifest_dir, optifine_manifest_path)
+        else:
+            logger.warning("Optifine was not installed, start auto-install")
+            optifine_install = True
+    else:
+        # Manifest already exists
+        with open(manifest_dir, "r") as f:
+            data = json.load(f)
 else:
     # Manifest has not been written yet
     try:
@@ -69,7 +86,7 @@ except KeyError:
 
 java_path = get_java_exe(version=java_version, javaw=True)
 
-if use_optifine:
+if optifine_install:
     optifine_path = download_optifine(target_version)
     # Make optifine happy like the loyal pet dog it is to microsoft 
     patch_optifine()
