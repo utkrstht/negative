@@ -87,6 +87,7 @@ except KeyError:
     logger.warning("Manifest does not provide javaVersion, defaulting to Java 8")
     java_version = "8"
 
+# Get Java executable
 java_path = get_java_exe(version=java_version, javaw=True)
 
 if optifine_install:
@@ -116,7 +117,6 @@ with open(asset_index_dir, "r") as f:
 # Download Java
 download_java(java_version)
 
-# Get Java executable
 main_class = data['mainClass']
 
 # Get the arguments for JVM and minecraft
