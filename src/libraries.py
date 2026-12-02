@@ -117,7 +117,6 @@ def process_library(session: requests.Session, library: dict) -> str | None:
         # Return optifine library path because it needs to be on the classpath
         return str(MC_DIR / "libraries" / maven_coords['group_id'] / maven_coords['artifact_id'] / maven_coords['version'] / filename)
 
-
     if library['downloads'].get('artifact'):
         # Library artifacts can be non-existent in some manifest (<1.12)
         library_dir = MC_DIR / "libraries" / library["downloads"]["artifact"]["path"]

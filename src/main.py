@@ -35,11 +35,11 @@ else:
 
 # Get version
 version = get_version(target_version=target)
-target_version = version_dict['id']
-
 if not version:
     logger.error("User did not enter a valid version, exiting")
     raise SystemExit
+
+target_version = version['id']
 
 manifest_dir = MC_DIR / "versions" / target_version / f"{target_version}.json"
 
@@ -61,7 +61,7 @@ if manifest_dir.is_file():
         if optifine_manifest_path:
             data = merge_manifests(manifest_dir, optifine_manifest_path)
         else:
-            logger.warning("Optifine was not installed, start auto-install")
+            logger.warning("Optifine was not installed, start auto-install, please restart Negative after installation")
             optifine_install = True
     else:
         # Manifest already exists
@@ -120,7 +120,7 @@ download_java(java_version)
 main_class = data['mainClass']
 
 # Get the arguments for JVM and minecraft
-game_arguments = parse_game_arguments(username=username, game_version=target, asset_index=asset_index_id)
+game_arguments = parse_game_arguments(data=data, username=username, game_version=target, asset_index=asset_index_id)
 jvm_arguments = parse_jvm_arguments(data=data, classpath=classpath)
 
 command = [
