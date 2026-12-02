@@ -35,11 +35,13 @@ else:
 
 # Get version
 version = get_version(target_version=target)
+target_version = version_dict['id']
+
 if not version:
     logger.error("User did not enter a valid version, exiting")
     raise SystemExit
 
-manifest_dir = MC_DIR / "versions" / version / f"{version}.json"
+manifest_dir = MC_DIR / "versions" / target_version / f"{target_version}.json"
 
 if manifest_dir.is_file():
     if use_optifine:
@@ -50,7 +52,7 @@ if manifest_dir.is_file():
                 continue
 
             # Get optifine folder
-            if version in item.name and "optifine" in item.name.lower():
+            if target_version in item.name and "optifine" in item.name.lower():
                 optifine_manifest_path = item.resolve() / f"{item.name}.json"
 
         if optifine_manifest_path:
@@ -74,8 +76,6 @@ else:
     except requests.RequestException as e:
         logger.exception("Something happened when fetching/loading version-specific manifest")
         raise
-
-target_version = version['id']
 
 # Try getting the Java version, if it fails, default to Java 8 (because it usually only happens with older versions)
 try:
