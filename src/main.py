@@ -41,11 +41,10 @@ if not version:
 
 target_version = version['id']
 
-manifest_dir = MC_DIR / "versions" / target_version / f"{target_version}.json"
-
 # Response is used by download_version_manifest but it's only needed when manifest doesn't exist
 response = None
 
+manifest_dir = MC_DIR / "versions" / target_version / f"{target_version}.json"
 if manifest_dir.is_file():
     if use_optifine:
         # TODO: cache the optifine directories in a negative manifest so we don't need to loop everytime optifine is used
@@ -60,6 +59,7 @@ if manifest_dir.is_file():
 
         if optifine_manifest_path:
             data = merge_manifests(manifest_dir, optifine_manifest_path)
+            optifine_install = False
         else:
             logger.warning("Optifine was not installed, start auto-install, please restart Negative after installation")
             optifine_install = True
