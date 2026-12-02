@@ -25,7 +25,7 @@ def fetch_versions(options: str = "latest_release") -> str | dict:
             VERSION_MANIFEST.parent.mkdir(parents=True, exist_ok=True)
 
             # Save version manifest to cache
-            with open(VERSION_MANIFEST, "r") as f:
+            with open(VERSION_MANIFEST, "w") as f:
                 json.dump(data, f, indent=2)
 
         except requests.RequestException as e:
