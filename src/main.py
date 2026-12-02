@@ -43,6 +43,9 @@ if not version:
 
 manifest_dir = MC_DIR / "versions" / target_version / f"{target_version}.json"
 
+# Response is used by download_version_manifest but it's only needed when manifest doesn't exist
+response = None
+
 if manifest_dir.is_file():
     if use_optifine:
         # TODO: cache the optifine directories in a negative manifest so we don't need to loop everytime optifine is used
@@ -97,7 +100,7 @@ if optifine_install:
 jar_path = download_version_jar(target_version, data)
 
 # Get the version manifest
-download_version_manifest(target_version, response)
+download_version_manifest(target_version, response if response else None)
 
 # Download asset index and get 
 asset_index_id, asset_index_dir = download_asset_index(data)

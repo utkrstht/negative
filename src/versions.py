@@ -64,12 +64,16 @@ def download_version_jar(version: str, data: dict) -> Path | None:
     logger.info("Downloaded client JAR")
     return jar_dir
 
-def download_version_manifest(version: str, response: requests.Response) -> None:
+def download_version_manifest(version: str, response: requests.Response | None) -> None:
     logger.info("Downloading version manifest")
     jar_manifest_dir = MC_DIR / "versions" / version / f"{version}.json"
 
     if not jar_manifest_dir.is_file():
         # No checks on this one because this IS the source of truth
+        if not response:
+            logger.error("Manifest response was not generated although manifest does not exist")
+            raise RuntimeError
+        
         with open(jar_manifest_dir, 'w') as f:
             manifest = json.loads(response.text)
             json.dump(manifest, f, indent=4)
