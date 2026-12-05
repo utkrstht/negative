@@ -15,9 +15,6 @@ class Play:
         self.minecraft_version_input = tk.Entry(root, textvariable=self.minecraft_version_input_var)
         self.minecraft_version_input.place(x=130, y=60, width=260, height=30)
 
-        self.minecraft_version_input_placeholder = tk.Label(root, text="26.3", font=("Helvetica", 12), state="disabled")
-        self.minecraft_version_input_placeholder.place(x=100, y=60, width=100, height=30)
-
         self.logs = tk.Text(root)
         self.logs.place(x=20, y=230, width=480, height=130)
 
