@@ -35,7 +35,6 @@ def get_system_bitness() -> str:
     return str(8 * struct.calcsize("P"))
 
 def get_minecraft_dir() -> Path:
-    # It should point to .minecraft, but I don't want to corrupt my minecraft installation so it's going to .minecrafttest
     if sys.platform == "win32":
         return Path.home() / "AppData" / "Roaming" / ".minecraft"
     elif sys.platform == "darwin":
@@ -56,7 +55,6 @@ def get_negative_dir() -> Path:
 
 # Direct file stream
 def check_sha1_hashs(file: BufferedIOBase, hash: str) -> bool:
-    # TODO: if hash is empty, return True
     if not hash:
         file.seek(0)
         return True
@@ -69,7 +67,6 @@ def check_sha1_hashs(file: BufferedIOBase, hash: str) -> bool:
 
 # File path
 def check_sha1_hashf(file: Path, hash: str) -> bool:
-    # TODO: if hash is empty, return True
     if not hash:
         return True
      

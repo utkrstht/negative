@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 
 # Target version (can be both a release and a snapshot)
 target = input("Please select your minecraft version (default: 26.3): ") or "26.3"
-username = input("Please enter your username: ") or "TestPlayer"
+username = input("Please enter your username (3-16 chars): ") or "TestPlayer"
 
 # Optifine Check
 use_optifine = input("Would you like to use/download Optifine (You need to have a Minecraft version already installed), (y/n): ").strip().lower()
@@ -50,6 +50,7 @@ optifine_install = False
 if manifest_dir.is_file():
     if use_optifine:
         # TODO: cache the optifine directories in a negative manifest so we don't need to loop everytime optifine is used
+        optifine_manifest_path = None
         for item in (MC_DIR / "versions").iterdir():
             # Ignore files
             if not item.is_dir():
