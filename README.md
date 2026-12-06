@@ -1,4 +1,8 @@
 # negative
+
+> ![WARN] 
+> Optifine support is buggy and may or may not work for you.
+
 An Open-Source Minecraft Launcher alternative to TLauncher/SKLauncher
 
 You can play Minecraft for free with this, as we provide the option to start Minecraft in offline-mode without authentication.  
