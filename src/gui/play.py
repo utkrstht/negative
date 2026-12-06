@@ -9,11 +9,11 @@ class Play:
 
         self.minecraft_version_input_var = tk.StringVar()
 
-        self.minecraft_version = tk.Label(root, text="Minecraft Version", font=("Helvetica", 18, "italic"))
+        self.minecraft_version = tk.Label(root, text="Minecraft Version", font=("Helvetica", 13, "italic"))
         self.minecraft_version.place(x=10, y=20, width=500, height=40)
 
         self.minecraft_version_input = tk.Entry(root, textvariable=self.minecraft_version_input_var)
-        self.minecraft_version_input.place(x=130, y=60, width=260, height=30)
+        self.minecraft_version_input.place(x=160, y=60, width=200, height=30)
 
         self.logs = tk.Text(root)
         self.logs.place(x=20, y=230, width=480, height=130)

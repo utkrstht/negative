@@ -45,6 +45,8 @@ target_version = version['id']
 response = None
 
 manifest_dir = MC_DIR / "versions" / target_version / f"{target_version}.json"
+optifine_install = False
+
 if manifest_dir.is_file():
     if use_optifine:
         # TODO: cache the optifine directories in a negative manifest so we don't need to loop everytime optifine is used
@@ -59,7 +61,6 @@ if manifest_dir.is_file():
 
         if optifine_manifest_path:
             data = merge_manifests(manifest_dir, optifine_manifest_path)
-            optifine_install = False
         else:
             logger.warning("Optifine was not installed, start auto-install, please restart Negative after installation")
             optifine_install = True
