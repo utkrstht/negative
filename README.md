@@ -1,6 +1,6 @@
 # negative
 
-> ![WARN] 
+> [!WARNING] 
 > Optifine support is buggy and may or may not work for you.
 
 An Open-Source Minecraft Launcher alternative to TLauncher/SKLauncher
